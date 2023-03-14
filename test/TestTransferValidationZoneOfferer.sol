@@ -66,8 +66,6 @@ contract TestTransferValidationZoneOfferer is
 
     address internal _expectedOfferRecipient;
 
-    address private immutable _SEAPORT;
-
     // SpentItem[] internal _available;
     // SpentItem[] internal _required;
 
@@ -76,9 +74,8 @@ contract TestTransferValidationZoneOfferer is
     bytes32 internal _expectedDataHash;
 
     // Pass in the null address to expect the fulfiller.
-    constructor(address expectedOfferRecipient, address seaport) {
+    constructor(address expectedOfferRecipient) {
         _expectedOfferRecipient = expectedOfferRecipient;
-        _SEAPORT = seaport;
     }
 
     bool public called = false;
@@ -151,64 +148,6 @@ contract TestTransferValidationZoneOfferer is
 
         // Return the selector of validateOrder as the magic value.
         validOrderMagicValue = this.validateOrder.selector;
-    }
-
-    function activate(
-        address,
-        SpentItem[] memory minimumReceived,
-        SpentItem[] memory maximumSpent,
-        bytes calldata context
-    ) public payable {
-        uint256 minimumReceivedLength = minimumReceived.length;
-
-        for (uint256 i = 0; i < minimumReceivedLength; i++) {
-            SpentItem memory item = minimumReceived[i];
-
-            if (item.itemType == ItemType.ERC721) {
-                ERC721Interface token = ERC721Interface(item.token);
-
-                token.transferFrom(msg.sender, address(this), item.identifier);
-
-                token.setApprovalForAll(_SEAPORT, true);
-            } else if (item.itemType == ItemType.ERC1155) {
-                ERC1155Interface token = ERC1155Interface(item.token);
-
-                token.safeTransferFrom(
-                    msg.sender,
-                    address(this),
-                    item.identifier,
-                    item.amount,
-                    ""
-                );
-
-                token.setApprovalForAll(_SEAPORT, true);
-            } else if (item.itemType == ItemType.ERC20) {
-                ERC20Interface token = ERC20Interface(item.token);
-
-                token.transferFrom(msg.sender, address(this), item.amount);
-
-                token.approve(_SEAPORT, item.amount);
-            } else if (item.itemType == ItemType.NATIVE) {
-                item.amount = address(this).balance;
-            }
-        }
-
-        // Get the length of msg.data
-        uint256 dataLength = msg.data.length;
-
-        // Create a variable to store msg.data in memory
-        bytes memory data;
-
-        // Copy msg.data to memory
-        assembly {
-            let ptr := mload(0x40)
-            calldatacopy(add(ptr, 0x20), 0, dataLength)
-            mstore(ptr, dataLength)
-            data := ptr
-        }
-
-        // Store the hash of msg.data
-        _expectedDataHash = keccak256(data);
     }
 
     /**
