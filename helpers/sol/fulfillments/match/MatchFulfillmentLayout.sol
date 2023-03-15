@@ -7,7 +7,7 @@ import {
 } from "../../lib/types/MatchComponentType.sol";
 import {
     MatchFulfillmentStorageLayout,
-    MatchFulfillmentCounterLayout,
+    FulfillmentHelperCounterLayout,
     AggregatableConsideration
 } from "../lib/Structs.sol";
 import {
@@ -24,7 +24,8 @@ library MatchFulfillmentLayout {
         view
         returns (MatchFulfillmentStorageLayout storage layout)
     {
-        MatchFulfillmentCounterLayout storage counterLayout = getCounterLayout();
+        FulfillmentHelperCounterLayout storage counterLayout =
+            getCounterLayout();
         uint256 counter = counterLayout.fulfillmentCounter;
         bytes32 storageLayoutKey = MATCH_FULFILLMENT_STORAGE_BASE_KEY;
         assembly {
@@ -40,7 +41,7 @@ library MatchFulfillmentLayout {
     function getCounterLayout()
         internal
         pure
-        returns (MatchFulfillmentCounterLayout storage layout)
+        returns (FulfillmentHelperCounterLayout storage layout)
     {
         bytes32 counterLayoutKey = MATCH_FULFILLMENT_COUNTER_KEY;
         assembly {
@@ -52,7 +53,8 @@ library MatchFulfillmentLayout {
      * @notice increment the fulfillmentCounter to effectively clear the mappings and enumerations between calls
      */
     function incrementFulfillmentCounter() internal {
-        MatchFulfillmentCounterLayout storage counterLayout = getCounterLayout();
+        FulfillmentHelperCounterLayout storage counterLayout =
+            getCounterLayout();
         counterLayout.fulfillmentCounter += 1;
     }
 
